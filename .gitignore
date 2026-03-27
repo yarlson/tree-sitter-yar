@@ -1,0 +1,11 @@
+node_modules/
+build/
+
+# Local compiled parser artifacts.
+parser.o
+parser.so
+
+# OS/editor noise.
+.DS_Store
+*.swp
+*.swo

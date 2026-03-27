@@ -1,0 +1,813 @@
+==================
+Propagate Operator
+==================
+
+package main
+
+fn divide(a i32, b i32) !i32 {
+    if b == 0 {
+        return error.DivideByZero
+    }
+    return a / b
+}
+
+fn main() !i32 {
+    x := divide(10, 2)?
+    return x
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (type_identifier))
+      (parameter_declaration
+        (identifier)
+        (type_identifier)))
+    (result_type
+      (type_identifier))
+    (block
+      (if_statement
+        (handle_expression
+          (equality_expression
+            (equality_expression
+              (comparison_expression
+                (additive_expression
+                  (multiplicative_expression
+                    (unary_expression
+                      (postfix_expression
+                        (primary_expression
+                          (identifier))))))))
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (integer_literal)))))))))
+        (block
+          (return_statement
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (error_literal
+                              (identifier)))))))))))))
+      (return_statement
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (multiplicative_expression
+                    (unary_expression
+                      (postfix_expression
+                        (primary_expression
+                          (identifier)))))
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (identifier))))))))))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (type_identifier))
+    (block
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (propagate_expression
+                        (postfix_expression
+                          (call_expression
+                            (identifier)
+                            (argument_list
+                              (handle_expression
+                                (equality_expression
+                                  (comparison_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (integer_literal)))))))))
+                              (handle_expression
+                                (equality_expression
+                                  (comparison_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (integer_literal)))))))))))))))))))))
+      (return_statement
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (identifier)))))))))))))
+
+====================
+Local Error Handling
+====================
+
+package main
+
+fn divide(a i32, b i32) !i32 {
+    return error.DivideByZero
+}
+
+fn log_error(err error) void {
+    return
+}
+
+fn main() i32 {
+    x := divide(10, 2) or |err| {
+        log_error(err)
+        return 0
+    }
+    return x
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (type_identifier))
+      (parameter_declaration
+        (identifier)
+        (type_identifier)))
+    (result_type
+      (type_identifier))
+    (block
+      (return_statement
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (error_literal
+                          (identifier)))))))))))))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (error_type)))
+    (result_type
+      (type_identifier))
+    (block
+      (return_statement)))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (type_identifier))
+    (block
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (call_expression
+                        (identifier)
+                        (argument_list
+                          (handle_expression
+                            (equality_expression
+                              (comparison_expression
+                                (additive_expression
+                                  (multiplicative_expression
+                                    (unary_expression
+                                      (postfix_expression
+                                        (primary_expression
+                                          (integer_literal)))))))))
+                          (handle_expression
+                            (equality_expression
+                              (comparison_expression
+                                (additive_expression
+                                  (multiplicative_expression
+                                    (unary_expression
+                                      (postfix_expression
+                                        (primary_expression
+                                          (integer_literal)))))))))))))))))
+          (identifier)
+          (block
+            (expression_statement
+              (handle_expression
+                (equality_expression
+                  (comparison_expression
+                    (additive_expression
+                      (multiplicative_expression
+                        (unary_expression
+                          (postfix_expression
+                            (call_expression
+                              (identifier)
+                              (argument_list
+                                (handle_expression
+                                  (equality_expression
+                                    (comparison_expression
+                                      (additive_expression
+                                        (multiplicative_expression
+                                          (unary_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (identifier)))))))))))))))))))
+            (return_statement
+              (handle_expression
+                (equality_expression
+                  (comparison_expression
+                    (additive_expression
+                      (multiplicative_expression
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (integer_literal)))))))))))))
+      (return_statement
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (identifier)))))))))))))
+
+=======================
+Structs Arrays And Loop
+=======================
+
+package main
+
+struct User {
+    id i32
+    name str
+}
+
+fn main() i32 {
+    var winner User
+    users := [3]User{
+        User{id: 1, name: "alice"},
+        User{id: 2, name: "bob"},
+        User{id: 3, name: "eve"},
+    }
+
+    for i := 0; i < len(users); i = i + 1 {
+        user := users[i]
+        if !(user.id % 2 == 0) {
+            continue
+        } else {
+            winner = user
+            break
+        }
+    }
+
+    if winner.id == 0 {
+        return 1
+    } else {
+        winner.name = "B"
+        print(winner.name)
+        print("\n")
+        return 0
+    }
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (struct_declaration
+    (type_identifier)
+    (struct_body
+      (field_declaration
+        (identifier)
+        (type_identifier))
+      (field_declaration
+        (identifier)
+        (type_identifier))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (type_identifier))
+    (block
+      (var_declaration
+        (identifier)
+        (type_identifier))
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (array_literal
+                          (array_type
+                            (integer_literal)
+                            (type_identifier))
+                          (array_literal_body
+                            (handle_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (postfix_expression
+                                          (primary_expression
+                                            (struct_literal
+                                              (type_identifier)
+                                              (struct_literal_body
+                                                (field_initializer
+                                                  (identifier)
+                                                  (handle_expression
+                                                    (equality_expression
+                                                      (comparison_expression
+                                                        (additive_expression
+                                                          (multiplicative_expression
+                                                            (unary_expression
+                                                              (postfix_expression
+                                                                (primary_expression
+                                                                  (integer_literal))))))))))
+                                                (field_initializer
+                                                  (identifier)
+                                                  (handle_expression
+                                                    (equality_expression
+                                                      (comparison_expression
+                                                        (additive_expression
+                                                          (multiplicative_expression
+                                                            (unary_expression
+                                                              (postfix_expression
+                                                                (primary_expression
+                                                                  (string_literal))))))))))))))))))))
+                            (handle_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (postfix_expression
+                                          (primary_expression
+                                            (struct_literal
+                                              (type_identifier)
+                                              (struct_literal_body
+                                                (field_initializer
+                                                  (identifier)
+                                                  (handle_expression
+                                                    (equality_expression
+                                                      (comparison_expression
+                                                        (additive_expression
+                                                          (multiplicative_expression
+                                                            (unary_expression
+                                                              (postfix_expression
+                                                                (primary_expression
+                                                                  (integer_literal))))))))))
+                                                (field_initializer
+                                                  (identifier)
+                                                  (handle_expression
+                                                    (equality_expression
+                                                      (comparison_expression
+                                                        (additive_expression
+                                                          (multiplicative_expression
+                                                            (unary_expression
+                                                              (postfix_expression
+                                                                (primary_expression
+                                                                  (string_literal))))))))))))))))))))
+                            (handle_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (postfix_expression
+                                          (primary_expression
+                                            (struct_literal
+                                              (type_identifier)
+                                              (struct_literal_body
+                                                (field_initializer
+                                                  (identifier)
+                                                  (handle_expression
+                                                    (equality_expression
+                                                      (comparison_expression
+                                                        (additive_expression
+                                                          (multiplicative_expression
+                                                            (unary_expression
+                                                              (postfix_expression
+                                                                (primary_expression
+                                                                  (integer_literal))))))))))
+                                                (field_initializer
+                                                  (identifier)
+                                                  (handle_expression
+                                                    (equality_expression
+                                                      (comparison_expression
+                                                        (additive_expression
+                                                          (multiplicative_expression
+                                                            (unary_expression
+                                                              (postfix_expression
+                                                                (primary_expression
+                                                                  (string_literal)))))))))))))))))))))))))))))))
+      (for_statement
+        (for_initializer
+          (short_var_declaration
+            (identifier)
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal)))))))))))
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (comparison_expression
+                (additive_expression
+                  (multiplicative_expression
+                    (unary_expression
+                      (postfix_expression
+                        (primary_expression
+                          (identifier)))))))
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (call_expression
+                        (identifier)
+                        (argument_list
+                          (handle_expression
+                            (equality_expression
+                              (comparison_expression
+                                (additive_expression
+                                  (multiplicative_expression
+                                    (unary_expression
+                                      (postfix_expression
+                                        (primary_expression
+                                          (identifier))))))))))))))))))
+        (for_update
+          (assignment_statement
+            (assignment_target
+              (identifier))
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (additive_expression
+                      (multiplicative_expression
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (identifier))))))
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal)))))))))))
+        (block
+          (short_var_declaration
+            (identifier)
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (index_expression
+                            (postfix_expression
+                              (primary_expression
+                                (identifier)))
+                            (handle_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (additive_expression
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (postfix_expression
+                                          (primary_expression
+                                            (identifier))))))))))))))))))
+          (if_statement
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (grouped_expression
+                                (handle_expression
+                                  (equality_expression
+                                    (equality_expression
+                                      (comparison_expression
+                                        (additive_expression
+                                          (multiplicative_expression
+                                            (multiplicative_expression
+                                              (unary_expression
+                                                (postfix_expression
+                                                  (selector_expression
+                                                    (postfix_expression
+                                                      (primary_expression
+                                                        (identifier)))
+                                                    (identifier)))))
+                                            (unary_expression
+                                              (postfix_expression
+                                                (primary_expression
+                                                  (integer_literal))))))))
+                                    (comparison_expression
+                                      (additive_expression
+                                        (multiplicative_expression
+                                          (unary_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (integer_literal)))))))))))))))))))
+            (block
+              (continue_statement))
+            (block
+              (assignment_statement
+                (assignment_target
+                  (identifier))
+                (handle_expression
+                  (equality_expression
+                    (comparison_expression
+                      (additive_expression
+                        (multiplicative_expression
+                          (unary_expression
+                            (postfix_expression
+                              (primary_expression
+                                (identifier))))))))))
+              (break_statement)))))
+      (if_statement
+        (handle_expression
+          (equality_expression
+            (equality_expression
+              (comparison_expression
+                (additive_expression
+                  (multiplicative_expression
+                    (unary_expression
+                      (postfix_expression
+                        (selector_expression
+                          (postfix_expression
+                            (primary_expression
+                              (identifier)))
+                          (identifier))))))))
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (integer_literal)))))))))
+        (block
+          (return_statement
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal)))))))))))
+        (block
+          (assignment_statement
+            (assignment_target
+              (field_access_target
+                (assignment_target
+                  (identifier))
+                (identifier)))
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (string_literal))))))))))
+          (expression_statement
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (call_expression
+                            (identifier)
+                            (argument_list
+                              (handle_expression
+                                (equality_expression
+                                  (comparison_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (postfix_expression
+                                            (selector_expression
+                                              (postfix_expression
+                                                (primary_expression
+                                                  (identifier)))
+                                              (identifier)))))))))))))))))))
+          (expression_statement
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (call_expression
+                            (identifier)
+                            (argument_list
+                              (handle_expression
+                                (equality_expression
+                                  (comparison_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (string_literal)))))))))))))))))))
+          (return_statement
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal)))))))))))))))
+
+====================
+I64 And Comparisons
+====================
+
+package main
+
+fn gap_small(a i64, b i64) bool {
+    return (b - a) <= 10
+}
+
+fn main() i32 {
+    ok := gap_small(5000000000, 5000000009)
+    if ok {
+        return 0
+    }
+    return 1
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (type_identifier))
+      (parameter_declaration
+        (identifier)
+        (type_identifier)))
+    (result_type
+      (type_identifier))
+    (block
+      (return_statement
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (comparison_expression
+                (additive_expression
+                  (multiplicative_expression
+                    (unary_expression
+                      (postfix_expression
+                        (primary_expression
+                          (grouped_expression
+                            (handle_expression
+                              (equality_expression
+                                (comparison_expression
+                                  (additive_expression
+                                    (additive_expression
+                                      (multiplicative_expression
+                                        (unary_expression
+                                          (postfix_expression
+                                            (primary_expression
+                                              (identifier))))))
+                                    (multiplicative_expression
+                                      (unary_expression
+                                        (postfix_expression
+                                          (primary_expression
+                                            (identifier))))))))))))))))
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (integer_literal))))))))))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (type_identifier))
+    (block
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (call_expression
+                        (identifier)
+                        (argument_list
+                          (handle_expression
+                            (equality_expression
+                              (comparison_expression
+                                (additive_expression
+                                  (multiplicative_expression
+                                    (unary_expression
+                                      (postfix_expression
+                                        (primary_expression
+                                          (integer_literal)))))))))
+                          (handle_expression
+                            (equality_expression
+                              (comparison_expression
+                                (additive_expression
+                                  (multiplicative_expression
+                                    (unary_expression
+                                      (postfix_expression
+                                        (primary_expression
+                                          (integer_literal)))))))))))))))))))
+      (if_statement
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (identifier)))))))))
+        (block
+          (return_statement
+            (handle_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal))))))))))))
+      (return_statement
+        (handle_expression
+          (equality_expression
+            (comparison_expression
+              (additive_expression
+                (multiplicative_expression
+                  (unary_expression
+                    (postfix_expression
+                      (primary_expression
+                        (integer_literal)))))))))))))
