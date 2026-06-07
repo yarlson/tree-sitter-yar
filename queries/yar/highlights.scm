@@ -64,7 +64,8 @@
 (else_arm
   "else" @keyword)
 
-(return_statement) @keyword
+(return_statement
+  "return" @keyword)
 (break_statement) @keyword
 (continue_statement) @keyword
 (spawn_statement) @keyword
