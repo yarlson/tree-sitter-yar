@@ -19,9 +19,9 @@
       "file-types": [
         "yar"
       ],
-      "highlights": "queries/highlights.scm",
-      "locals": "queries/locals.scm",
-      "tags": "queries/tags.scm"
+      "highlights": "queries/yar/highlights.scm",
+      "locals": "queries/yar/locals.scm",
+      "tags": "queries/yar/tags.scm"
     }
   ]
 }

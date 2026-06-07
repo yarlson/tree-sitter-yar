@@ -10,7 +10,8 @@
   ],
   "scripts": {
     "generate": "tree-sitter generate",
-    "test": "tree-sitter test"
+    "test": "tree-sitter test",
+    "parse:fixtures": "find ../yar/testdata -name '*.yar' -print0 | xargs -0 tree-sitter parse --quiet --stat"
   },
   "devDependencies": {
     "tree-sitter-cli": "^0.26.7"

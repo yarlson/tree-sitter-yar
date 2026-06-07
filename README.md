@@ -1,19 +1,117 @@
 # tree-sitter-yar
 
-Tree-sitter grammar for the current Yar language implementation in
-`/Users/yaroslavk/git/yar`.
+Tree-sitter grammar and Neovim runtime files for the current Yar language
+implementation in `../yar`.
 
-The grammar is based on:
+The grammar is grounded in the compiler and representative programs:
 
-- `docs/context/`
-- `internal/lexer/lexer.go`
-- `internal/parser/parser.go`
-- `testdata/*.yar`
+- `../yar/docs/context/`
+- `../yar/docs/YAR.md`
+- `../yar/internal/lexer/lexer.go`
+- `../yar/internal/parser/parser.go`
+- `../yar/testdata/**/*.yar`
 
-## Commands
+## Language Coverage
+
+The parser covers the implemented Yar surface:
+
+- packages and imports
+- `pub` top-level declarations
+- structs, interfaces, enums, enum payloads, functions, and methods
+- explicit generic structs and functions
+- pointers, arrays, slices, maps, channels, function types, `!T`, and `error`
+- `:=`, `var`, assignment, and compound assignment
+- `if`, `else`, all `for` forms, `match`, `case`, `else`, `break`, `continue`,
+  `return`, `taskgroup`, and `spawn`
+- function literals, keyed struct/enum literals, positional enum construction,
+  array/slice/map literals, selectors, calls, type applications, indexing,
+  slicing, `?`, and `or |err| { ... }`
+
+## Repository Layout
+
+```text
+grammar.js              Tree-sitter grammar source
+src/                    Generated parser artifacts
+queries/yar/            Neovim runtime queries
+ftdetect/yar.vim        .yar filetype detection
+ftplugin/yar.lua        commentstring, treesitter start, and folds
+lua/yar_treesitter/     Optional setup helper for Neovim users
+test/corpus/            Tree-sitter corpus tests
+```
+
+## Development
 
 ```bash
-npm install --save-dev tree-sitter-cli
+npm install
 npm run generate
 npm test
+npm run parse:fixtures
 ```
+
+`npm run parse:fixtures` parses the Yar compiler's current test fixtures from
+`../yar/testdata`. It is the main drift check for language-surface coverage.
+
+## Neovim
+
+This repository can be used as a Neovim plugin because it ships runtimepath
+files under `queries/yar`, `ftdetect`, `ftplugin`, and `lua`.
+
+With `lazy.nvim`:
+
+```lua
+{
+  "yarlson/tree-sitter-yar",
+  build = "npm install && npm run generate",
+  config = function()
+    require("yar_treesitter").setup()
+  end,
+}
+```
+
+The setup helper registers `.yar` as the `yar` filetype and, when the legacy
+`nvim-treesitter.parsers` API is available, registers this local checkout as
+the parser source. The plugin also works without that helper when the parser is
+installed by another manager; Neovim will still find the queries from
+`queries/yar` on `runtimepath`.
+
+For manual parser registration with current `nvim-treesitter`:
+
+```lua
+vim.api.nvim_create_autocmd("User", {
+  pattern = "TSUpdate",
+  callback = function()
+    require("nvim-treesitter.parsers").yar = {
+      install_info = {
+        path = "/path/to/tree-sitter-yar",
+        files = { "src/parser.c" },
+        generate = false,
+        queries = "queries/yar",
+      },
+      filetype = "yar",
+    }
+  end,
+})
+```
+
+The `ftplugin` starts `vim.treesitter` for Yar buffers when a parser is
+available, sets `commentstring` to `// %s`, and enables Tree-sitter folds.
+
+## Query Files
+
+- `queries/yar/highlights.scm` for syntax highlighting
+- `queries/yar/locals.scm` for local definitions and references
+- `queries/yar/tags.scm` for symbol navigation
+- `queries/yar/folds.scm` for fold regions
+- `queries/yar/indents.scm` for indentation engines that consume Tree-sitter
+  indent queries
+
+## Compatibility
+
+- Tree-sitter CLI: `0.26.x`
+- Neovim: `0.10+` for core Tree-sitter APIs; newer `nvim-treesitter` releases
+  use a distributed parser/query model, so keeping queries in `queries/yar`
+  matters.
+
+## License
+
+MIT
