@@ -11,7 +11,10 @@
   "scripts": {
     "generate": "tree-sitter generate",
     "test": "tree-sitter test",
-    "parse:fixtures": "find ../yar/testdata -name '*.yar' -print0 | xargs -0 tree-sitter parse --quiet --stat"
+    "parse:fixtures": "sh scripts/verify-fixtures.sh",
+    "test:queries": "sh scripts/verify-queries.sh",
+    "verify:generated": "sh scripts/verify-generated.sh",
+    "verify": "npm run verify:generated && npm test && npm run parse:fixtures && npm run test:queries"
   },
   "devDependencies": {
     "tree-sitter-cli": "^0.26.7"

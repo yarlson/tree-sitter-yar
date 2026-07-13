@@ -67,7 +67,7 @@ pub fn main() !i32 {
       (enum_case_declaration
         (type_identifier)
         (enum_payload
-          (field_declaration
+          (enum_payload_field_declaration
             (identifier)
             (named_type
               (qualified_identifier

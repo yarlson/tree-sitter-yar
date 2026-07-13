@@ -10,6 +10,9 @@
 (enum_case_declaration
   name: (type_identifier) @name) @definition.constant
 
+(error_declaration
+  name: (identifier) @name) @definition.constant
+
 (function_declaration
   name: (identifier) @name) @definition.function
 

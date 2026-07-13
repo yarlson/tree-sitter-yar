@@ -22,6 +22,10 @@
   "enum" @keyword
   name: (type_identifier) @type)
 
+(error_declaration
+  "error" @keyword
+  name: (identifier) @constant)
+
 (enum_case_declaration
   name: (type_identifier) @type)
 
@@ -42,6 +46,9 @@
   name: (type_identifier) @type.parameter)
 
 (field_declaration
+  name: (identifier) @property)
+
+(enum_payload_field_declaration
   name: (identifier) @property)
 
 ; Statements and control flow
