@@ -7,8 +7,8 @@ The grammar is grounded in the compiler and representative programs:
 
 - `../yar/docs/context/`
 - `../yar/docs/YAR.md`
-- `../yar/internal/lexer/lexer.go`
-- `../yar/internal/parser/parser.go`
+- `../yar/crates/yar-compiler/src/lexer.rs`
+- `../yar/crates/yar-compiler/src/parser.rs`
 - `../yar/testdata/**/*.yar`
 
 ## Language Coverage
@@ -16,7 +16,8 @@ The grammar is grounded in the compiler and representative programs:
 The parser covers the implemented Yar surface:
 
 - packages and imports
-- `pub` top-level declarations
+- package-level `error Name` and `pub error Name` declarations
+- `pub` top-level declarations and struct fields
 - structs, interfaces, enums, enum payloads, functions, and methods
 - explicit generic structs and functions
 - pointers, arrays, slices, maps, channels, function types, `!T`, and `error`
@@ -46,10 +47,17 @@ npm install
 npm run generate
 npm test
 npm run parse:fixtures
+npm run verify
 ```
 
 `npm run parse:fixtures` parses the Yar compiler's current test fixtures from
-`../yar/testdata`. It is the main drift check for language-surface coverage.
+the exact compiler revision declared in `YAR_REVISION`. It fails when any
+fixture contains an `ERROR` or `MISSING` node and is the main drift check for
+language-surface coverage. Set `YAR_REPO` when the sibling compiler checkout is
+not available at `../yar`.
+
+`npm run verify` also checks generated parser freshness and compiles every
+runtime query against the declared revision's recursive syntax-surface fixture.
 
 ## Neovim
 
@@ -107,6 +115,7 @@ available, sets `commentstring` to `// %s`, and enables Tree-sitter folds.
 
 ## Compatibility
 
+- YAR language revision: see `YAR_REVISION`
 - Tree-sitter CLI: `0.26.x`
 - Neovim: `0.10+` for core Tree-sitter APIs; newer `nvim-treesitter` releases
   use a distributed parser/query model, so keeping queries in `queries/yar`

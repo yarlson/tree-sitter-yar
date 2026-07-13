@@ -43,6 +43,9 @@
 (enum_declaration
   name: (type_identifier) @ignore)
 
+(error_declaration
+  name: (identifier) @ignore)
+
 (enum_case_declaration
   name: (type_identifier) @ignore)
 
@@ -50,6 +53,9 @@
   name: (type_identifier) @ignore)
 
 (field_declaration
+  name: (identifier) @ignore)
+
+(enum_payload_field_declaration
   name: (identifier) @ignore)
 
 (field_initializer

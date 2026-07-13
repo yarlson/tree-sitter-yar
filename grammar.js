@@ -60,6 +60,7 @@ module.exports = grammar({
       $.struct_declaration,
       $.interface_declaration,
       $.enum_declaration,
+      $.error_declaration,
       $.function_declaration,
     ),
 
@@ -80,6 +81,12 @@ module.exports = grammar({
     ),
 
     field_declaration: $ => seq(
+      optional(field("visibility", $.visibility_modifier)),
+      field("name", $.identifier),
+      field("type", $.type),
+    ),
+
+    enum_payload_field_declaration: $ => seq(
       field("name", $.identifier),
       field("type", $.type),
     ),
@@ -123,8 +130,14 @@ module.exports = grammar({
 
     enum_payload: $ => seq(
       "{",
-      repeat($.field_declaration),
+      repeat($.enum_payload_field_declaration),
       "}",
+    ),
+
+    error_declaration: $ => seq(
+      optional(field("visibility", $.visibility_modifier)),
+      "error",
+      field("name", $.identifier),
     ),
 
     function_declaration: $ => seq(
