@@ -1,15 +1,15 @@
 # tree-sitter-yar
 
-Tree-sitter grammar and Neovim runtime files for the current Yar language
-implementation in `../yar`.
+Tree-sitter grammar and Neovim runtime files for the current
+[Yar language implementation](https://github.com/yarlson/yar).
 
 The grammar is grounded in the compiler and representative programs:
 
-- `../yar/docs/context/`
-- `../yar/docs/YAR.md`
-- `../yar/crates/yar-compiler/src/lexer.rs`
-- `../yar/crates/yar-compiler/src/parser.rs`
-- `../yar/testdata/**/*.yar`
+- [Project context](https://github.com/yarlson/yar/tree/main/docs/context)
+- [Language reference](https://github.com/yarlson/yar/blob/main/docs/YAR.md)
+- [Compiler lexer](https://github.com/yarlson/yar/blob/main/crates/yar-compiler/src/lexer.rs)
+- [Compiler parser](https://github.com/yarlson/yar/blob/main/crates/yar-compiler/src/parser.rs)
+- [Representative Yar programs](https://github.com/yarlson/yar/tree/main/testdata)
 
 ## Language Coverage
 
