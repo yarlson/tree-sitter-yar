@@ -19,6 +19,15 @@ module.exports = grammar({
 
   word: $ => $.identifier,
 
+  externals: $ => [
+    // Before a `(` or `[`, and before a `*`, on the line where the expression
+    // ends. On a new line these start a statement.
+    $._same_line,
+    $._same_line_star,
+    // Before the result type of `race`, which is otherwise a name.
+    $._race_result,
+  ],
+
   extras: $ => [
     /\s/,
     $.comment,
@@ -62,11 +71,37 @@ module.exports = grammar({
       $.enum_declaration,
       $.error_declaration,
       $.function_declaration,
+      $.test_declaration,
+    ),
+
+    attribute: $ => seq(
+      "@",
+      field("name", $.identifier),
+      field("arguments", $.attribute_arguments),
+    ),
+
+    attribute_arguments: $ => seq(
+      "(",
+      commaSep1(choice(
+        $.identifier,
+        $.integer_literal,
+        $.string_literal,
+        $.error_literal,
+        $.qualified_error,
+      )),
+      ")",
+    ),
+
+    qualified_error: $ => seq(
+      field("package", $.identifier),
+      ".",
+      field("name", $.identifier),
     ),
 
     visibility_modifier: _ => "pub",
 
     struct_declaration: $ => seq(
+      repeat($.attribute),
       optional(field("visibility", $.visibility_modifier)),
       "struct",
       field("name", typeIdent($)),
@@ -92,6 +127,7 @@ module.exports = grammar({
     ),
 
     interface_declaration: $ => seq(
+      repeat($.attribute),
       optional(field("visibility", $.visibility_modifier)),
       "interface",
       field("name", typeIdent($)),
@@ -105,6 +141,7 @@ module.exports = grammar({
     ),
 
     interface_method_declaration: $ => seq(
+      repeat($.attribute),
       field("name", $.identifier),
       field("parameters", $.parameter_list),
       field("result", $.result_type),
@@ -148,11 +185,28 @@ module.exports = grammar({
       optional(field("type_parameters", $.type_parameter_list)),
       field("parameters", $.parameter_list),
       field("result", $.result_type),
+      optional(field("needs", $.needs_clause)),
+      field("body", $.block),
+    ),
+
+    needs_clause: $ => seq(
+      "needs",
+      "{",
+      optional(commaSep1($.type)),
+      optional(","),
+      "}",
+    ),
+
+    test_declaration: $ => seq(
+      "test",
+      field("name", $.string_literal),
+      optional(field("parameters", $.parameter_list)),
       field("body", $.block),
     ),
 
     receiver: $ => seq(
       "(",
+      optional(field("move", "move")),
       field("name", $.identifier),
       field("type", $.type),
       ")",
@@ -172,9 +226,17 @@ module.exports = grammar({
       ")",
     ),
 
-    parameter_declaration: $ => seq(
-      field("name", $.identifier),
-      field("type", $.type),
+    parameter_declaration: $ => choice(
+      seq(
+        optional(field("move", "move")),
+        field("name", $.identifier),
+        field("type", $.type),
+      ),
+      // `move i32` is a parameter with the name `move`.
+      seq(
+        field("name", alias("move", $.identifier)),
+        field("type", $.type),
+      ),
     ),
 
     result_type: $ => seq(
@@ -270,6 +332,8 @@ module.exports = grammar({
       $.break_statement,
       $.continue_statement,
       $.return_statement,
+      $.provide_statement,
+      $.assert_statement,
       $.block,
       $.expression_statement,
     ),
@@ -280,8 +344,31 @@ module.exports = grammar({
       "}",
     ),
 
+    provide_statement: $ => prec(1, seq(
+      "provide",
+      "{",
+      optional(commaSep1($.provided_service)),
+      optional(","),
+      "}",
+      field("body", $.block),
+    )),
+
+    provided_service: $ => seq(
+      field("type", $.type),
+      "=",
+      field("value", $.expression),
+    ),
+
+    assert_statement: $ => seq(
+      "assert",
+      field("condition", $.expression),
+    ),
+
     short_var_declaration: $ => seq(
-      field("name", $.identifier),
+      field("name", choice(
+        $.identifier,
+        alias(choice("race", "provide", "assert"), $.identifier),
+      )),
       ":=",
       field("value", $.expression),
     ),
@@ -298,7 +385,10 @@ module.exports = grammar({
 
     assignment_statement: $ => seq(
       field("left", $.expression),
-      field("operator", choice("=", "+=", "-=", "*=", "/=", "%=")),
+      field("operator", choice(
+        "=", "+=", "-=", "*=", "/=", "%=",
+        "&=", "|=", "^=", "<<=", ">>=", ">>>=",
+      )),
       field("right", $.expression),
     ),
 
@@ -435,7 +525,7 @@ module.exports = grammar({
       $.multiplicative_expression,
       prec.left(PREC.ADDITIVE, seq(
         field("left", $.additive_expression),
-        field("operator", choice("+", "-")),
+        field("operator", choice("+", "-", "|", "^")),
         field("right", $.multiplicative_expression),
       )),
     ),
@@ -444,7 +534,10 @@ module.exports = grammar({
       $.unary_expression,
       prec.left(PREC.MULTIPLICATIVE, seq(
         field("left", $.multiplicative_expression),
-        field("operator", choice("*", "/", "%")),
+        choice(
+          seq($._same_line_star, field("operator", "*")),
+          field("operator", choice("/", "%", "&", "<<", ">>", ">>>")),
+        ),
         field("right", $.unary_expression),
       )),
     ),
@@ -469,6 +562,7 @@ module.exports = grammar({
 
     call_expression: $ => prec.left(PREC.CALL, seq(
       field("function", $.postfix_expression),
+      $._same_line,
       field("arguments", $.argument_list),
     )),
 
@@ -487,11 +581,13 @@ module.exports = grammar({
 
     type_application_expression: $ => prec.dynamic(1, prec.left(PREC.POSTFIX, seq(
       field("function", $.postfix_expression),
+      $._same_line,
       field("type_arguments", $.type_arguments),
     ))),
 
     index_expression: $ => prec.dynamic(-1, prec.left(PREC.POSTFIX, seq(
       field("operand", $.postfix_expression),
+      $._same_line,
       "[",
       field("index", $.expression),
       "]",
@@ -499,6 +595,7 @@ module.exports = grammar({
 
     slice_expression: $ => prec.left(PREC.POSTFIX, seq(
       field("operand", $.postfix_expression),
+      $._same_line,
       "[",
       optional(field("start", $.expression)),
       ":",
@@ -513,6 +610,7 @@ module.exports = grammar({
 
     primary_expression: $ => choice(
       $.identifier,
+      alias(choice("race", "provide"), $.identifier),
       $.literal,
       $.grouped_expression,
       $.struct_literal,
@@ -520,6 +618,7 @@ module.exports = grammar({
       $.map_literal,
       $.function_literal,
       $.taskgroup_expression,
+      $.race_expression,
     ),
 
     grouped_expression: $ => seq(
@@ -538,7 +637,7 @@ module.exports = grammar({
 
     literal_type: $ => seq(
       field("name", $.qualified_identifier),
-      optional(field("type_arguments", $.type_arguments)),
+      optional(seq($._same_line, field("type_arguments", $.type_arguments))),
     ),
 
     field_initializer: $ => seq(
@@ -582,6 +681,13 @@ module.exports = grammar({
       field("body", $.block),
     ),
 
+    race_expression: $ => seq(
+      "race",
+      $._race_result,
+      field("result", $.type),
+      field("body", $.block),
+    ),
+
     literal: $ => choice(
       $.integer_literal,
       $.char_literal,
@@ -601,7 +707,7 @@ module.exports = grammar({
 
     nil_literal: _ => "nil",
 
-    integer_literal: _ => /[0-9]+/,
+    integer_literal: _ => /0x[0-9a-fA-F]+|[0-9]+/,
 
     char_literal: _ => token(seq(
       "'",
@@ -612,14 +718,25 @@ module.exports = grammar({
       "'",
     )),
 
-    string_literal: _ => token(seq(
+    string_literal: $ => seq(
       '"',
       repeat(choice(
-        /[^"\\\n]+/,
-        /\\[ntr0"\\]/,
+        $.string_content,
+        $.escape_sequence,
+        $.interpolation,
       )),
-      '"',
-    )),
+      token.immediate('"'),
+    ),
+
+    string_content: _ => token.immediate(prec(1, /([^"\\\n$]|\$[^"\\\n{$])+|\$/)),
+
+    escape_sequence: _ => token.immediate(/\\[ntr0"\\$]/),
+
+    interpolation: $ => seq(
+      token.immediate(prec(2, "${")),
+      field("value", $.expression),
+      "}",
+    ),
 
     qualified_identifier: $ => seq(
       $.identifier,

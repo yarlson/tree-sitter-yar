@@ -33,7 +33,8 @@ pub fn main() !i32 {
   (package_clause
     (identifier))
   (import_declaration
-    (string_literal))
+    (string_literal
+      (string_content)))
   (struct_declaration
     (visibility_modifier)
     (type_identifier)
@@ -257,7 +258,8 @@ fn main() !i32 {
                                             (unary_expression
                                               (postfix_expression
                                                 (primary_expression
-                                                  (string_literal)))))))))))
+                                                  (string_literal
+                                                    (string_content))))))))))))
                               (handle_expression
                                 (logical_or_expression
                                   (logical_and_expression
@@ -268,7 +270,8 @@ fn main() !i32 {
                                             (unary_expression
                                               (postfix_expression
                                                 (primary_expression
-                                                  (string_literal)))))))))))))))))))))))
+                                                  (string_literal
+                                                    (string_content))))))))))))))))))))))))
       (short_var_declaration
         (identifier)
         (handle_expression
@@ -300,7 +303,8 @@ fn main() !i32 {
                                               (unary_expression
                                                 (postfix_expression
                                                   (primary_expression
-                                                    (string_literal)))))))))))
+                                                    (string_literal
+                                                      (string_content))))))))))))
                                 (handle_expression
                                   (logical_or_expression
                                     (logical_and_expression
@@ -323,7 +327,8 @@ fn main() !i32 {
                                               (unary_expression
                                                 (postfix_expression
                                                   (primary_expression
-                                                    (string_literal)))))))))))
+                                                    (string_literal
+                                                      (string_content))))))))))))
                                 (handle_expression
                                   (logical_or_expression
                                     (logical_and_expression
@@ -410,7 +415,8 @@ fn main() !i32 {
                                             (unary_expression
                                               (postfix_expression
                                                 (primary_expression
-                                                  (string_literal)))))))))))))))))))))))
+                                                  (string_literal
+                                                    (string_content))))))))))))))))))))))))
       (short_var_declaration
         (identifier)
         (handle_expression
@@ -564,7 +570,8 @@ fn main() !i32 {
                                               (unary_expression
                                                 (postfix_expression
                                                   (primary_expression
-                                                    (string_literal)))))))))))))))))))))))))))
+                                                    (string_literal
+                                                      (string_content))))))))))))))))))))))))))))
 
 ==================
 Control flow and concurrency

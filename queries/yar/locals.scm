@@ -2,6 +2,8 @@
 (block) @local.scope
 (function_literal body: (block) @local.scope)
 (taskgroup_expression body: (block) @local.scope)
+(race_expression body: (block) @local.scope)
+(test_declaration) @local.scope
 
 (parameter_declaration
   name: (identifier) @local.definition)
@@ -60,6 +62,15 @@
 
 (field_initializer
   name: (identifier) @ignore)
+
+(attribute
+  name: (identifier) @ignore)
+
+(attribute_arguments
+  (identifier) @ignore)
+
+(qualified_error
+  (identifier) @ignore)
 
 (error_literal
   name: (identifier) @ignore)

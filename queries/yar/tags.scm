@@ -16,5 +16,8 @@
 (function_declaration
   name: (identifier) @name) @definition.function
 
+(test_declaration
+  name: (string_literal) @name) @definition.function
+
 (interface_method_declaration
   name: (identifier) @name) @definition.method

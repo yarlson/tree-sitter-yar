@@ -33,6 +33,25 @@
   "fn" @keyword.function
   name: (identifier) @function)
 
+(test_declaration
+  "test" @keyword)
+
+(needs_clause
+  "needs" @keyword)
+
+(attribute
+  "@" @attribute
+  name: (identifier) @attribute)
+
+(attribute_arguments
+  (identifier) @constant)
+
+(qualified_error
+  package: (identifier) @namespace
+  name: (identifier) @constant)
+
+"move" @keyword.modifier
+
 (receiver
   name: (identifier) @variable.parameter)
 
@@ -76,6 +95,15 @@
 (break_statement) @keyword
 (continue_statement) @keyword
 (spawn_statement) @keyword
+
+(provide_statement
+  "provide" @keyword)
+
+(assert_statement
+  "assert" @keyword)
+
+(race_expression
+  "race" @keyword.coroutine)
 
 (handle_expression
   "or" @keyword)
@@ -152,6 +180,10 @@
 (integer_literal) @number
 (char_literal) @character
 (string_literal) @string
+(escape_sequence) @string.escape
+(interpolation
+  "${" @punctuation.special
+  "}" @punctuation.special)
 (comment) @comment
 
 (error_literal
@@ -186,6 +218,12 @@
   "*="
   "/="
   "%="
+  "&="
+  "|="
+  "^="
+  "<<="
+  ">>="
+  ">>>="
   "=="
   "!="
   "<"
@@ -201,6 +239,10 @@
   "%"
   "!"
   "&"
+  "^"
+  "<<"
+  ">>"
+  ">>>"
   "?"
 ] @operator
 

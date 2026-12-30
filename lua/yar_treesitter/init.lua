@@ -11,7 +11,7 @@ end
 local function default_install_info()
   return {
     path = repo_root(),
-    files = { "src/parser.c" },
+    files = { "src/parser.c", "src/scanner.c" },
     generate = false,
     queries = "queries/yar",
   }
