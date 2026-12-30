@@ -1,131 +1,92 @@
 # tree-sitter-yar
 
-Tree-sitter grammar and Neovim runtime files for the current
-[Yar language implementation](https://github.com/yarlson/yar).
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for the
+[Yar](https://github.com/yarlson/yar) language. In Neovim it gives you
+highlighting, folding, and indentation rules. Other tools can use it to read Yar
+code.
 
-The grammar is grounded in the compiler and representative programs:
-
-- [Project context](https://github.com/yarlson/yar/tree/main/docs/context)
-- [Language reference](https://github.com/yarlson/yar/blob/main/docs/YAR.md)
-- [Compiler lexer](https://github.com/yarlson/yar/blob/main/crates/yar-compiler/src/lexer.rs)
-- [Compiler parser](https://github.com/yarlson/yar/blob/main/crates/yar-compiler/src/parser.rs)
-- [Representative Yar programs](https://github.com/yarlson/yar/tree/main/testdata)
-
-## Language Coverage
-
-The parser covers the implemented Yar surface:
-
-- packages and imports
-- package-level `error Name` and `pub error Name` declarations
-- `pub` top-level declarations and struct fields
-- structs, interfaces, enums, enum payloads, functions, and methods
-- explicit generic structs and functions
-- pointers, arrays, slices, maps, channels, function types, `!T`, and `error`
-- `:=`, `var`, assignment, and compound assignment
-- `move` parameters and receivers, `needs` clauses, `provide` blocks, and `race`
-- attributes such as `@derive(json)`, `@status(404, error.NotFound)`, and
-  `@get("/path")`
-- `test` declarations and `assert`
-- string interpolation, hexadecimal literals, and bit operators
-- `if`, `else`, all `for` forms, `match`, `case`, `else`, `break`, `continue`,
-  `return`, `taskgroup`, and `spawn`
-- function literals, keyed struct/enum literals, positional enum construction,
-  array/slice/map literals, selectors, calls, type applications, indexing,
-  slicing, `?`, and `or |err| { ... }`
-
-## Repository Layout
-
-```text
-grammar.js              Tree-sitter grammar source
-src/scanner.c           Line-start rules for `(`, `[`, and `*`
-src/                    Generated parser artifacts
-queries/yar/            Neovim runtime queries
-ftdetect/yar.vim        .yar filetype detection
-ftplugin/yar.lua        commentstring, treesitter start, and folds
-lua/yar_treesitter/     Optional setup helper for Neovim users
-test/corpus/            Tree-sitter corpus tests
-```
-
-## Development
-
-```bash
-npm install
-npm run generate
-npm test
-npm run parse:fixtures
-npm run verify
-```
-
-`npm run parse:fixtures` parses the Yar compiler's current test fixtures from
-the exact compiler revision declared in `YAR_REVISION`. It fails when any
-fixture contains an `ERROR` or `MISSING` node and is the main drift check for
-language-surface coverage. Set `YAR_REPO` when the sibling compiler checkout is
-not available at `../yar`.
-
-`npm run verify` also checks generated parser freshness and compiles every
-runtime query against the declared revision's recursive syntax-surface fixture.
+It covers the complete syntax of the compiler, and CI checks it against the
+compiler's own example programs.
 
 ## Neovim
 
-This repository can be used as a Neovim plugin because it ships runtimepath
-files under `queries/yar`, `ftdetect`, `ftplugin`, and `lua`.
+You need Neovim 0.10 or later and a C compiler.
 
-With `lazy.nvim`:
+With [lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
 {
   "yarlson/tree-sitter-yar",
-  build = "npm install && npm run generate",
+  lazy = false,
+  build = "mkdir -p parser && cc -O2 -shared -fPIC -I src -o parser/yar.so src/parser.c src/scanner.c",
   config = function()
     require("yar_treesitter").setup()
   end,
 }
 ```
 
-The setup helper registers `.yar` as the `yar` filetype and, when the legacy
-`nvim-treesitter.parsers` API is available, registers this local checkout as
-the parser source. The plugin also works without that helper when the parser is
-installed by another manager; Neovim will still find the queries from
-`queries/yar` on `runtimepath`.
+Without a plugin manager:
 
-For manual parser registration with current `nvim-treesitter`:
-
-```lua
-vim.api.nvim_create_autocmd("User", {
-  pattern = "TSUpdate",
-  callback = function()
-    require("nvim-treesitter.parsers").yar = {
-      install_info = {
-        path = "/path/to/tree-sitter-yar",
-        files = { "src/parser.c", "src/scanner.c" },
-        generate = false,
-        queries = "queries/yar",
-      },
-      filetype = "yar",
-    }
-  end,
-})
+```bash
+git clone https://github.com/yarlson/tree-sitter-yar.git ~/.local/share/nvim/site/pack/yar/start/tree-sitter-yar
+cd ~/.local/share/nvim/site/pack/yar/start/tree-sitter-yar
+mkdir -p parser
+cc -O2 -shared -fPIC -I src -o parser/yar.so src/parser.c src/scanner.c
 ```
 
-The `ftplugin` starts `vim.treesitter` for Yar buffers when a parser is
-available, sets `commentstring` to `// %s`, and enables Tree-sitter folds.
+Then add this line to your `init.lua`:
 
-## Query Files
+```lua
+require("yar_treesitter").setup()
+```
 
-- `queries/yar/highlights.scm` for syntax highlighting
-- `queries/yar/locals.scm` for local definitions and references
-- `queries/yar/tags.scm` for symbol navigation
-- `queries/yar/folds.scm` for fold regions
-- `queries/yar/indents.scm` for indentation engines that consume Tree-sitter
-  indent queries
+Do not leave out `setup()`. Without it, Neovim takes `.yar` files for YARA rules.
 
-## Compatibility
+Open a `.yar` file to see the colors. Folding is on too. To open all folds, press
+`zR`. If there are no colors, run `:checkhealth vim.treesitter` and look for `yar`
+in the list of parsers.
 
-- YAR language revision: see `YAR_REVISION`
-- Tree-sitter CLI: `0.26.x`
-- Neovim: `0.10+` for core Tree-sitter APIs; newer `nvim-treesitter` releases
-  use a distributed parser/query model, so keeping queries in `queries/yar`
-  matters.
+For errors, completion, and go to definition, also turn on the
+[language server](https://github.com/yarlson/yar/blob/main/docs/cli.md#editors),
+which is part of Yar.
+
+## Other tools
+
+| File | Contents |
+| --- | --- |
+| `src/parser.c`, `src/scanner.c` | the parser; compile both |
+| `queries/yar/highlights.scm` | highlighting |
+| `queries/yar/locals.scm` | local names and their uses |
+| `queries/yar/tags.scm` | symbols for navigation |
+| `queries/yar/folds.scm` | parts that fold |
+| `queries/yar/indents.scm` | indentation |
+
+With the Tree-sitter CLI, you can print the syntax tree of a file. Run this in a
+checkout of this repository:
+
+```bash
+npm ci
+npx tree-sitter parse path/to/main.yar
+```
+
+## Develop
+
+| Command | What it does |
+| --- | --- |
+| `npm ci` | Install the Tree-sitter CLI. |
+| `npm run generate` | Make the parser again after a change to `grammar.js`. |
+| `npm test` | Run the tests in `test/corpus`. |
+| `npm run verify` | Run every check, as CI does. |
+
+- Edit `grammar.js` and `src/scanner.c`. The other files in `src` are generated.
+  Commit them too.
+- `YAR_REVISION` names the compiler commit that the grammar follows. The checks
+  read its example programs from `../yar`, or from the directory in `YAR_REPO`.
+
+## Related
+
+- [Yar](https://github.com/yarlson/yar), the language
+- [yar-plugin](https://github.com/yarlson/yar-plugin), for JetBrains IDEs
 
 ## License
 
