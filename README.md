@@ -22,6 +22,11 @@ The parser covers the implemented Yar surface:
 - explicit generic structs and functions
 - pointers, arrays, slices, maps, channels, function types, `!T`, and `error`
 - `:=`, `var`, assignment, and compound assignment
+- `move` parameters and receivers, `needs` clauses, `provide` blocks, and `race`
+- attributes such as `@derive(json)`, `@status(404, error.NotFound)`, and
+  `@get("/path")`
+- `test` declarations and `assert`
+- string interpolation, hexadecimal literals, and bit operators
 - `if`, `else`, all `for` forms, `match`, `case`, `else`, `break`, `continue`,
   `return`, `taskgroup`, and `spawn`
 - function literals, keyed struct/enum literals, positional enum construction,
@@ -32,6 +37,7 @@ The parser covers the implemented Yar surface:
 
 ```text
 grammar.js              Tree-sitter grammar source
+src/scanner.c           Line-start rules for `(`, `[`, and `*`
 src/                    Generated parser artifacts
 queries/yar/            Neovim runtime queries
 ftdetect/yar.vim        .yar filetype detection
@@ -91,7 +97,7 @@ vim.api.nvim_create_autocmd("User", {
     require("nvim-treesitter.parsers").yar = {
       install_info = {
         path = "/path/to/tree-sitter-yar",
-        files = { "src/parser.c" },
+        files = { "src/parser.c", "src/scanner.c" },
         generate = false,
         queries = "queries/yar",
       },

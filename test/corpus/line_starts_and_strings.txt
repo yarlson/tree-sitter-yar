@@ -1,0 +1,563 @@
+==================
+A star, paren, or bracket on a new line starts a statement
+==================
+
+package main
+
+fn f() void {
+    x := g()
+    *p = a * b
+    g() // note
+    (*p).y = 1
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (block
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (call_expression
+                            (postfix_expression
+                              (primary_expression
+                                (identifier)))
+                            (argument_list))))))))))))
+      (assignment_statement
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (identifier))))))))))))
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (multiplicative_expression
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (identifier)))))
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (identifier))))))))))))
+      (expression_statement
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (call_expression
+                            (postfix_expression
+                              (primary_expression
+                                (identifier)))
+                            (argument_list))))))))))))
+      (comment)
+      (assignment_statement
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (selector_expression
+                            (postfix_expression
+                              (primary_expression
+                                (grouped_expression
+                                  (handle_expression
+                                    (logical_or_expression
+                                      (logical_and_expression
+                                        (equality_expression
+                                          (comparison_expression
+                                            (additive_expression
+                                              (multiplicative_expression
+                                                (unary_expression
+                                                  (unary_expression
+                                                    (postfix_expression
+                                                      (primary_expression
+                                                        (identifier)))))))))))))))
+                            (identifier)))))))))))
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal)))))))))))))))
+
+==================
+Interpolated strings
+==================
+
+package main
+
+fn f() str {
+    return "a // $5 ${g("b")} \${c}\n"
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (block
+      (return_statement
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (string_literal
+                              (string_content)
+                              (interpolation
+                                (handle_expression
+                                  (logical_or_expression
+                                    (logical_and_expression
+                                      (equality_expression
+                                        (comparison_expression
+                                          (additive_expression
+                                            (multiplicative_expression
+                                              (unary_expression
+                                                (postfix_expression
+                                                  (call_expression
+                                                    (postfix_expression
+                                                      (primary_expression
+                                                        (identifier)))
+                                                    (argument_list
+                                                      (handle_expression
+                                                        (logical_or_expression
+                                                          (logical_and_expression
+                                                            (equality_expression
+                                                              (comparison_expression
+                                                                (additive_expression
+                                                                  (multiplicative_expression
+                                                                    (unary_expression
+                                                                      (postfix_expression
+                                                                        (primary_expression
+                                                                          (string_literal
+                                                                            (string_content))))))))))))))))))))))))
+                              (string_content)
+                              (escape_sequence)
+                              (string_content)
+                              (escape_sequence))))))))))))))))
+
+==================
+Attributes, needs, and test declarations
+==================
+
+package main
+
+@derive(http)
+@status(409, sql.Constraint)
+interface Api {
+    @get("/todos/{id}")
+    find(id i64) !Todo
+}
+
+fn f() void needs { Api, sql.Database } {
+}
+
+test "adds" (a i32) {
+    assert a == 0x1F
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (interface_declaration
+    (attribute
+      (identifier)
+      (attribute_arguments
+        (identifier)))
+    (attribute
+      (identifier)
+      (attribute_arguments
+        (integer_literal)
+        (qualified_error
+          (identifier)
+          (identifier))))
+    (type_identifier)
+    (interface_body
+      (interface_method_declaration
+        (attribute
+          (identifier)
+          (attribute_arguments
+            (string_literal
+              (string_content))))
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (identifier)
+            (named_type
+              (qualified_identifier
+                (identifier)))))
+        (result_type
+          (named_type
+            (qualified_identifier
+              (identifier)))))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (needs_clause
+      (named_type
+        (qualified_identifier
+          (identifier)))
+      (named_type
+        (qualified_identifier
+          (identifier)
+          (identifier))))
+    (block))
+  (test_declaration
+    (string_literal
+      (string_content))
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (named_type
+          (qualified_identifier
+            (identifier)))))
+    (block
+      (assert_statement
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (equality_expression
+                  (comparison_expression
+                    (additive_expression
+                      (multiplicative_expression
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (identifier))))))))
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal)))))))))))))))
+
+==================
+Move is a modifier or a name
+==================
+
+package main
+
+fn f(move xs []i32, move i32, move Foo[i32]) void {
+}
+
+fn (move h Held) g() void {
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (slice_type
+          (named_type
+            (qualified_identifier
+              (identifier)))))
+      (parameter_declaration
+        (identifier)
+        (named_type
+          (qualified_identifier
+            (identifier))))
+      (parameter_declaration
+        (identifier)
+        (named_type
+          (qualified_identifier
+            (identifier))
+          (type_arguments
+            (named_type
+              (qualified_identifier
+                (identifier)))))))
+    (result_type
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (block))
+  (function_declaration
+    (receiver
+      (identifier)
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (identifier)
+    (parameter_list)
+    (result_type
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (block)))
+
+==================
+Race is an expression or a name
+==================
+
+package main
+
+fn f() void {
+    a := race []i32 {
+        spawn g()
+    }
+    race := race[0]
+    provide { Clock = c } {
+        g()
+    }
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (block
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (race_expression
+                              (slice_type
+                                (named_type
+                                  (qualified_identifier
+                                    (identifier))))
+                              (block
+                                (spawn_statement
+                                  (handle_expression
+                                    (logical_or_expression
+                                      (logical_and_expression
+                                        (equality_expression
+                                          (comparison_expression
+                                            (additive_expression
+                                              (multiplicative_expression
+                                                (unary_expression
+                                                  (postfix_expression
+                                                    (call_expression
+                                                      (postfix_expression
+                                                        (primary_expression
+                                                          (identifier)))
+                                                      (argument_list)))))))))))))))))))))))))
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (index_expression
+                            (postfix_expression
+                              (primary_expression
+                                (identifier)))
+                            (handle_expression
+                              (logical_or_expression
+                                (logical_and_expression
+                                  (equality_expression
+                                    (comparison_expression
+                                      (additive_expression
+                                        (multiplicative_expression
+                                          (unary_expression
+                                            (postfix_expression
+                                              (primary_expression
+                                                (integer_literal))))))))))))))))))))))
+      (provide_statement
+        (provided_service
+          (named_type
+            (qualified_identifier
+              (identifier)))
+          (handle_expression
+            (logical_or_expression
+              (logical_and_expression
+                (equality_expression
+                  (comparison_expression
+                    (additive_expression
+                      (multiplicative_expression
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (identifier))))))))))))
+        (block
+          (expression_statement
+            (handle_expression
+              (logical_or_expression
+                (logical_and_expression
+                  (equality_expression
+                    (comparison_expression
+                      (additive_expression
+                        (multiplicative_expression
+                          (unary_expression
+                            (postfix_expression
+                              (call_expression
+                                (postfix_expression
+                                  (primary_expression
+                                    (identifier)))
+                                (argument_list)))))))))))))))))
+
+==================
+Bit operators
+==================
+
+package main
+
+fn f() void {
+    a &= b | c & d << 1
+    a >>>= 2
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (block
+      (assignment_statement
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (identifier)))))))))))
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (additive_expression
+                      (multiplicative_expression
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (identifier))))))
+                    (multiplicative_expression
+                      (multiplicative_expression
+                        (multiplicative_expression
+                          (unary_expression
+                            (postfix_expression
+                              (primary_expression
+                                (identifier)))))
+                        (unary_expression
+                          (postfix_expression
+                            (primary_expression
+                              (identifier)))))
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal))))))))))))
+      (assignment_statement
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (identifier)))))))))))
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal)))))))))))))))
