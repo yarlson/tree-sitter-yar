@@ -1,16 +1,15 @@
 # tree-sitter-yar
 
 A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for the
-[Yar](https://github.com/yarlson/yar) language. In Neovim it gives you
-highlighting, folding, and indentation rules. Other tools can use it to read Yar
-code.
+[Yar](https://github.com/yarlson/yar) language. It gives Neovim highlighting, folding,
+and indentation rules, and any other tool that uses Tree-sitter can parse Yar with it.
 
-It covers the complete syntax of the compiler, and CI checks it against the
+The grammar covers everything the compiler accepts, and CI checks it against the
 compiler's own example programs.
 
 ## Neovim
 
-You need Neovim 0.10 or later and a C compiler.
+You need Neovim 0.10 or later and a C compiler to build the parser.
 
 With [lazy.nvim](https://github.com/folke/lazy.nvim):
 
@@ -34,21 +33,21 @@ mkdir -p parser
 cc -O2 -shared -fPIC -I src -o parser/yar.so src/parser.c src/scanner.c
 ```
 
-Then add this line to your `init.lua`:
+Then add this to your `init.lua`:
 
 ```lua
 require("yar_treesitter").setup()
 ```
 
-Do not leave out `setup()`. Without it, Neovim takes `.yar` files for YARA rules.
+Don't skip the `setup()` call: without it, Neovim thinks `.yar` files are YARA rules.
 
-Open a `.yar` file to see the colors. Folding is on too. To open all folds, press
-`zR`. If there are no colors, run `:checkhealth vim.treesitter` and look for `yar`
-in the list of parsers.
+Now open a `.yar` file and you should see colors. Folding is turned on as well, so if
+the file opens folded, press `zR` to unfold everything. If there are no colors, run
+`:checkhealth vim.treesitter` and check that `yar` is in the list of parsers.
 
-For errors, completion, and go to definition, also turn on the
-[language server](https://github.com/yarlson/yar/blob/main/docs/cli.md#editors),
-which is part of Yar.
+The grammar doesn't do errors, completion, or go to definition. Those come from the
+[language server](https://github.com/yarlson/yar/blob/main/docs/cli.md#editors) that's
+built into Yar, and the two work well together.
 
 ## Other tools
 
@@ -61,27 +60,28 @@ which is part of Yar.
 | `queries/yar/folds.scm` | parts that fold |
 | `queries/yar/indents.scm` | indentation |
 
-With the Tree-sitter CLI, you can print the syntax tree of a file. Run this in a
-checkout of this repository:
+If you want to see the syntax tree of a file, clone this repository and run the
+Tree-sitter CLI from it:
 
 ```bash
 npm ci
 npx tree-sitter parse path/to/main.yar
 ```
 
-## Develop
+## Development
 
 | Command | What it does |
 | --- | --- |
 | `npm ci` | Install the Tree-sitter CLI. |
-| `npm run generate` | Make the parser again after a change to `grammar.js`. |
+| `npm run generate` | Regenerate the parser after you change `grammar.js`. |
 | `npm test` | Run the tests in `test/corpus`. |
-| `npm run verify` | Run every check, as CI does. |
+| `npm run verify` | Run everything CI runs. |
 
-- Edit `grammar.js` and `src/scanner.c`. The other files in `src` are generated.
-  Commit them too.
-- `YAR_REVISION` names the compiler commit that the grammar follows. The checks
-  read its example programs from `../yar`, or from the directory in `YAR_REPO`.
+The only files to edit by hand are `grammar.js` and `src/scanner.c`. Everything else in
+`src` is generated, but it's still checked in, so commit it along with your change.
+
+`YAR_REVISION` records which compiler commit the grammar matches. The checks read the
+example programs from that commit in `../yar`, or in `YAR_REPO` if you set it.
 
 ## Related
 
