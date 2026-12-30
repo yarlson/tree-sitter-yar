@@ -86,7 +86,7 @@ npx tree-sitter parse path/to/main.yar
 ## Related
 
 - [Yar](https://github.com/yarlson/yar), the language
-- [yar-plugin](https://github.com/yarlson/yar-plugin), for JetBrains IDEs
+- [yar-jetbrains](https://github.com/yarlson/yar-jetbrains), for JetBrains IDEs
 
 ## License
 
