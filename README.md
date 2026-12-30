@@ -39,15 +39,14 @@ Then add this to your `init.lua`:
 require("yar_treesitter").setup()
 ```
 
-Don't skip the `setup()` call: without it, Neovim thinks `.yar` files are YARA rules.
+The `setup()` call is required. Without it, Neovim detects `.yar` files as YARA rules.
 
-Now open a `.yar` file and you should see colors. Folding is turned on as well, so if
-the file opens folded, press `zR` to unfold everything. If there are no colors, run
+Folding is enabled by default; `zR` opens all folds. If highlighting is missing, run
 `:checkhealth vim.treesitter` and check that `yar` is in the list of parsers.
 
-The grammar doesn't do errors, completion, or go to definition. Those come from the
-[language server](https://github.com/yarlson/yar/blob/main/docs/cli.md#editors) that's
-built into Yar, and the two work well together.
+Diagnostics, completion, and go to definition are provided by the
+[language server](https://github.com/yarlson/yar/blob/main/docs/cli.md#editors) included
+with Yar.
 
 ## Other tools
 
@@ -60,8 +59,8 @@ built into Yar, and the two work well together.
 | `queries/yar/folds.scm` | parts that fold |
 | `queries/yar/indents.scm` | indentation |
 
-If you want to see the syntax tree of a file, clone this repository and run the
-Tree-sitter CLI from it:
+To print the syntax tree of a file, run the Tree-sitter CLI in a clone of this
+repository:
 
 ```bash
 npm ci
@@ -77,8 +76,8 @@ npx tree-sitter parse path/to/main.yar
 | `npm test` | Run the tests in `test/corpus`. |
 | `npm run verify` | Run everything CI runs. |
 
-The only files to edit by hand are `grammar.js` and `src/scanner.c`. Everything else in
-`src` is generated, but it's still checked in, so commit it along with your change.
+Edit only `grammar.js` and `src/scanner.c`. The other files in `src` are generated and
+must be committed with the change.
 
 `YAR_REVISION` records which compiler commit the grammar matches. The checks read the
 example programs from that commit in `../yar`, or in `YAR_REPO` if you set it.
