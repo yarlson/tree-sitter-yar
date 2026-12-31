@@ -1486,10 +1486,6 @@
         },
         {
           "type": "SYMBOL",
-          "name": "spawn_statement"
-        },
-        {
-          "type": "SYMBOL",
           "name": "break_statement"
         },
         {
@@ -2121,23 +2117,6 @@
           "content": {
             "type": "SYMBOL",
             "name": "block"
-          }
-        }
-      ]
-    },
-    "spawn_statement": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "spawn"
-        },
-        {
-          "type": "FIELD",
-          "name": "call",
-          "content": {
-            "type": "SYMBOL",
-            "name": "expression"
           }
         }
       ]
@@ -3003,6 +2982,10 @@
         {
           "type": "SYMBOL",
           "name": "race_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "spawn_expression"
         }
       ]
     },
@@ -3379,6 +3362,27 @@
           }
         }
       ]
+    },
+    "spawn_expression": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "spawn"
+          },
+          {
+            "type": "FIELD",
+            "name": "call",
+            "content": {
+              "type": "SYMBOL",
+              "name": "expression"
+            }
+          }
+        ]
+      }
     },
     "race_expression": {
       "type": "SEQ",

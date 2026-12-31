@@ -401,7 +401,7 @@ fn f() void {
                                   (qualified_identifier
                                     (identifier))))
                               (block
-                                (spawn_statement
+                                (expression_statement
                                   (handle_expression
                                     (logical_or_expression
                                       (logical_and_expression
@@ -411,11 +411,22 @@ fn f() void {
                                               (multiplicative_expression
                                                 (unary_expression
                                                   (postfix_expression
-                                                    (call_expression
-                                                      (postfix_expression
-                                                        (primary_expression
-                                                          (identifier)))
-                                                      (argument_list)))))))))))))))))))))))))
+                                                    (primary_expression
+                                                      (spawn_expression
+                                                        (handle_expression
+                                                          (logical_or_expression
+                                                            (logical_and_expression
+                                                              (equality_expression
+                                                                (comparison_expression
+                                                                  (additive_expression
+                                                                    (multiplicative_expression
+                                                                      (unary_expression
+                                                                        (postfix_expression
+                                                                          (call_expression
+                                                                            (postfix_expression
+                                                                              (primary_expression
+                                                                                (identifier)))
+                                                                            (argument_list))))))))))))))))))))))))))))))))))))
       (short_var_declaration
         (identifier)
         (handle_expression

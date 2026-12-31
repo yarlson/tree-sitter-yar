@@ -94,7 +94,6 @@
   "return" @keyword)
 (break_statement) @keyword
 (continue_statement) @keyword
-(spawn_statement) @keyword
 
 (provide_statement
   "provide" @keyword)
@@ -110,6 +109,9 @@
 
 (taskgroup_expression
   "taskgroup" @keyword.coroutine)
+
+(spawn_expression
+  "spawn" @keyword.coroutine)
 
 ; Types
 
@@ -128,11 +130,11 @@
 
 ((qualified_identifier
   (identifier) @type.builtin)
- (#match? @type.builtin "^(bool|i32|i64|str|void|noreturn)$"))
+ (#match? @type.builtin "^(bool|i32|i64|str|void|noreturn|task)$"))
 
 ((qualified_identifier
   (identifier) @type)
- (#not-match? @type "^(bool|i32|i64|str|void|noreturn|error)$"))
+ (#not-match? @type "^(bool|i32|i64|str|void|noreturn|error|task)$"))
 
 ; Calls and member access
 

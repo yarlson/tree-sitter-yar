@@ -827,7 +827,7 @@ fn main() i32 {
                                     (qualified_identifier
                                       (identifier)))))
                               (block
-                                (spawn_statement
+                                (expression_statement
                                   (handle_expression
                                     (logical_or_expression
                                       (logical_and_expression
@@ -837,11 +837,8 @@ fn main() i32 {
                                               (multiplicative_expression
                                                 (unary_expression
                                                   (postfix_expression
-                                                    (call_expression
-                                                      (postfix_expression
-                                                        (primary_expression
-                                                          (identifier)))
-                                                      (argument_list
+                                                    (primary_expression
+                                                      (spawn_expression
                                                         (handle_expression
                                                           (logical_or_expression
                                                             (logical_and_expression
@@ -851,9 +848,23 @@ fn main() i32 {
                                                                     (multiplicative_expression
                                                                       (unary_expression
                                                                         (postfix_expression
-                                                                          (primary_expression
-                                                                            (integer_literal)))))))))))))))))))))))
-                                (spawn_statement
+                                                                          (call_expression
+                                                                            (postfix_expression
+                                                                              (primary_expression
+                                                                                (identifier)))
+                                                                            (argument_list
+                                                                              (handle_expression
+                                                                                (logical_or_expression
+                                                                                  (logical_and_expression
+                                                                                    (equality_expression
+                                                                                      (comparison_expression
+                                                                                        (additive_expression
+                                                                                          (multiplicative_expression
+                                                                                            (unary_expression
+                                                                                              (postfix_expression
+                                                                                                (primary_expression
+                                                                                                  (integer_literal))))))))))))))))))))))))))))))))))
+                                (expression_statement
                                   (handle_expression
                                     (logical_or_expression
                                       (logical_and_expression
@@ -863,11 +874,8 @@ fn main() i32 {
                                               (multiplicative_expression
                                                 (unary_expression
                                                   (postfix_expression
-                                                    (call_expression
-                                                      (postfix_expression
-                                                        (primary_expression
-                                                          (identifier)))
-                                                      (argument_list
+                                                    (primary_expression
+                                                      (spawn_expression
                                                         (handle_expression
                                                           (logical_or_expression
                                                             (logical_and_expression
@@ -877,8 +885,22 @@ fn main() i32 {
                                                                     (multiplicative_expression
                                                                       (unary_expression
                                                                         (postfix_expression
-                                                                          (primary_expression
-                                                                            (integer_literal))))))))))))))))))))))))))))))))))))
+                                                                          (call_expression
+                                                                            (postfix_expression
+                                                                              (primary_expression
+                                                                                (identifier)))
+                                                                            (argument_list
+                                                                              (handle_expression
+                                                                                (logical_or_expression
+                                                                                  (logical_and_expression
+                                                                                    (equality_expression
+                                                                                      (comparison_expression
+                                                                                        (additive_expression
+                                                                                          (multiplicative_expression
+                                                                                            (unary_expression
+                                                                                              (postfix_expression
+                                                                                                (primary_expression
+                                                                                                  (integer_literal)))))))))))))))))))))))))))))))))))))))))))))))
       (match_statement
         (handle_expression
           (logical_or_expression
@@ -1158,3 +1180,157 @@ fn main() !i32 {
                                               (postfix_expression
                                                 (primary_expression
                                                   (integer_literal))))))))))))))))))))))))))
+
+================================================================================
+Owned task
+================================================================================
+
+package main
+
+struct Job {
+    running task
+}
+
+fn main() i32 {
+    t := spawn work(1)
+    job := Job{running: spawn fn() void {
+        t()
+    }()}
+    return 0
+}
+
+---
+
+(source_file
+  (package_clause
+    (identifier))
+  (struct_declaration
+    (type_identifier)
+    (struct_body
+      (field_declaration
+        (identifier)
+        (named_type
+          (qualified_identifier
+            (identifier))))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type
+      (named_type
+        (qualified_identifier
+          (identifier))))
+    (block
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (spawn_expression
+                              (handle_expression
+                                (logical_or_expression
+                                  (logical_and_expression
+                                    (equality_expression
+                                      (comparison_expression
+                                        (additive_expression
+                                          (multiplicative_expression
+                                            (unary_expression
+                                              (postfix_expression
+                                                (call_expression
+                                                  (postfix_expression
+                                                    (primary_expression
+                                                      (identifier)))
+                                                  (argument_list
+                                                    (handle_expression
+                                                      (logical_or_expression
+                                                        (logical_and_expression
+                                                          (equality_expression
+                                                            (comparison_expression
+                                                              (additive_expression
+                                                                (multiplicative_expression
+                                                                  (unary_expression
+                                                                    (postfix_expression
+                                                                      (primary_expression
+                                                                        (integer_literal))))))))))))))))))))))))))))))))))
+      (short_var_declaration
+        (identifier)
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (struct_literal
+                              (literal_type
+                                (qualified_identifier
+                                  (identifier)))
+                              (field_initializer
+                                (identifier)
+                                (handle_expression
+                                  (logical_or_expression
+                                    (logical_and_expression
+                                      (equality_expression
+                                        (comparison_expression
+                                          (additive_expression
+                                            (multiplicative_expression
+                                              (unary_expression
+                                                (postfix_expression
+                                                  (primary_expression
+                                                    (spawn_expression
+                                                      (handle_expression
+                                                        (logical_or_expression
+                                                          (logical_and_expression
+                                                            (equality_expression
+                                                              (comparison_expression
+                                                                (additive_expression
+                                                                  (multiplicative_expression
+                                                                    (unary_expression
+                                                                      (postfix_expression
+                                                                        (call_expression
+                                                                          (postfix_expression
+                                                                            (primary_expression
+                                                                              (function_literal
+                                                                                (parameter_list)
+                                                                                (result_type
+                                                                                  (named_type
+                                                                                    (qualified_identifier
+                                                                                      (identifier))))
+                                                                                (block
+                                                                                  (expression_statement
+                                                                                    (handle_expression
+                                                                                      (logical_or_expression
+                                                                                        (logical_and_expression
+                                                                                          (equality_expression
+                                                                                            (comparison_expression
+                                                                                              (additive_expression
+                                                                                                (multiplicative_expression
+                                                                                                  (unary_expression
+                                                                                                    (postfix_expression
+                                                                                                      (call_expression
+                                                                                                        (postfix_expression
+                                                                                                          (primary_expression
+                                                                                                            (identifier)))
+                                                                                                        (argument_list))))))))))))))))
+                                                                          (argument_list)))))))))))))))))))))))))))))))))))
+      (return_statement
+        (handle_expression
+          (logical_or_expression
+            (logical_and_expression
+              (equality_expression
+                (comparison_expression
+                  (additive_expression
+                    (multiplicative_expression
+                      (unary_expression
+                        (postfix_expression
+                          (primary_expression
+                            (integer_literal)))))))))))))))

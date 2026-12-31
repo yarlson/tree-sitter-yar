@@ -328,7 +328,6 @@ module.exports = grammar({
       $.if_statement,
       $.for_statement,
       $.match_statement,
-      $.spawn_statement,
       $.break_statement,
       $.continue_statement,
       $.return_statement,
@@ -453,11 +452,6 @@ module.exports = grammar({
     else_arm: $ => seq(
       "else",
       field("body", $.block),
-    ),
-
-    spawn_statement: $ => seq(
-      "spawn",
-      field("call", $.expression),
     ),
 
     break_statement: _ => "break",
@@ -619,6 +613,7 @@ module.exports = grammar({
       $.function_literal,
       $.taskgroup_expression,
       $.race_expression,
+      $.spawn_expression,
     ),
 
     grouped_expression: $ => seq(
@@ -680,6 +675,11 @@ module.exports = grammar({
       field("result", $.type),
       field("body", $.block),
     ),
+
+    spawn_expression: $ => prec.right(seq(
+      "spawn",
+      field("call", $.expression),
+    )),
 
     race_expression: $ => seq(
       "race",

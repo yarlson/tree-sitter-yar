@@ -122,10 +122,6 @@
         "named": true
       },
       {
-        "type": "spawn_statement",
-        "named": true
-      },
-      {
         "type": "var_declaration",
         "named": true
       }
@@ -1906,6 +1902,10 @@
           "named": true
         },
         {
+          "type": "spawn_expression",
+          "named": true
+        },
+        {
           "type": "struct_literal",
           "named": true
         },
@@ -2316,7 +2316,7 @@
     }
   },
   {
-    "type": "spawn_statement",
+    "type": "spawn_expression",
     "named": true,
     "fields": {
       "call": {
