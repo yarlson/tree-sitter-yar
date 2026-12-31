@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-yar",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Tree-sitter grammar for the Yar language",
   "license": "MIT",
   "keywords": [

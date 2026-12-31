@@ -212,6 +212,12 @@ test "adds" (a i32) {
     assert a == 0x1F
 }
 
+test "reads" needs { fs.Read } {
+}
+
+test "generated" (a i32) needs { fs.Read } {
+}
+
 ---
 
 (source_file
@@ -293,7 +299,31 @@ test "adds" (a i32) {
                       (unary_expression
                         (postfix_expression
                           (primary_expression
-                            (integer_literal)))))))))))))))
+                            (integer_literal))))))))))))))
+  (test_declaration
+    (string_literal
+      (string_content))
+    (needs_clause
+      (named_type
+        (qualified_identifier
+          (identifier)
+          (identifier))))
+    (block))
+  (test_declaration
+    (string_literal
+      (string_content))
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (named_type
+          (qualified_identifier
+            (identifier)))))
+    (needs_clause
+      (named_type
+        (qualified_identifier
+          (identifier)
+          (identifier))))
+    (block)))
 
 ==================
 Move is a modifier or a name

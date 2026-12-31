@@ -158,6 +158,10 @@
 (selector_expression
   field: (identifier) @property)
 
+((selector_expression
+  field: (identifier) @type)
+  (#match? @type "^[A-Z]"))
+
 (type_application_expression
   function: (postfix_expression
     (primary_expression

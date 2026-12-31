@@ -201,6 +201,7 @@ module.exports = grammar({
       "test",
       field("name", $.string_literal),
       optional(field("parameters", $.parameter_list)),
+      optional(field("needs", $.needs_clause)),
       field("body", $.block),
     ),
 
